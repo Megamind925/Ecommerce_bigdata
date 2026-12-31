@@ -1,0 +1,10 @@
+event_time,event_type,product_id,category_id,category_code,brand,price,user_id,user_session
+2019-10-01 00:00:00 UTC,view,1001,2001,electronics.smartphone,samsung,200.00,101,session-a
+2019-10-01 00:01:00 UTC,cart,1001,2001,electronics.smartphone,samsung,200.00,101,session-a
+2019-10-01 00:02:00 UTC,purchase,1001,2001,electronics.smartphone,samsung,200.00,101,session-a
+2019-10-01 00:03:00 UTC,view,1001,2001,electronics.smartphone,samsung,200.00,102,session-b
+2019-10-01 00:04:00 UTC,view,1002,2002,electronics.video.tv,lg,300.00,102,session-b
+2019-10-01 00:05:00 UTC,cart,1002,2002,electronics.video.tv,lg,300.00,102,session-b
+2019-10-01 00:06:00 UTC,purchase,1002,2002,electronics.video.tv,lg,300.00,102,session-b
+2019-10-01 00:07:00 UTC,view,1001,2001,electronics.smartphone,samsung,200.00,103,session-c
+2019-10-01 00:08:00 UTC,remove_from_cart,1001,2001,electronics.smartphone,samsung,200.00,103,session-c

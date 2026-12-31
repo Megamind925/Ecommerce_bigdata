@@ -1,0 +1,71 @@
+services:
+  namenode:
+    networks:
+      - ecommerce
+    image: apache/hadoop:3.4.1
+    profiles: [bigdata]
+    hostname: namenode
+    user: "0:0"
+    restart: unless-stopped
+    environment: &hadoop-environment
+      HADOOP_CONF_DIR: /etc/ecommerce-hadoop
+      HADOOP_HEAPSIZE: "384"
+    entrypoint: ["bash", "/opt/ecommerce/hdfs-entrypoint.sh"]
+    command: [namenode]
+    ports:
+      - "127.0.0.1:${HDFS_UI_PORT:-9870}:9870"
+    volumes:
+      - namenode-data:/data/name
+      - ./docker/hadoop:/etc/ecommerce-hadoop:ro
+      - ./docker/hadoop/entrypoint.sh:/opt/ecommerce/hdfs-entrypoint.sh:ro
+      - ./data:/dataset:ro
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get 2>/dev/null | grep -q 'OFF'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    mem_limit: 768m
+
+  datanode:
+    networks:
+      - ecommerce
+    image: apache/hadoop:3.4.1
+    profiles: [bigdata]
+    hostname: datanode
+    user: "0:0"
+    restart: unless-stopped
+    environment: *hadoop-environment
+    entrypoint: ["bash", "/opt/ecommerce/hdfs-entrypoint.sh"]
+    command: [datanode]
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - datanode-data:/data/data
+      - ./docker/hadoop:/etc/ecommerce-hadoop:ro
+      - ./docker/hadoop/entrypoint.sh:/opt/ecommerce/hdfs-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -report 2>/dev/null | grep -q 'Live datanodes (1)'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    mem_limit: 768m
+
+  hdfs-init:
+    networks:
+      - ecommerce
+    image: apache/hadoop:3.4.1
+    profiles: [bigdata]
+    user: "0:0"
+    environment: *hadoop-environment
+    entrypoint: ["bash", "/etc/ecommerce-hadoop/init.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+    volumes:
+      - ./docker/hadoop:/etc/ecommerce-hadoop:ro
+    mem_limit: 512m

@@ -1,0 +1,22 @@
+services:
+  spark-test: &spark-fixture
+    image: ecommerce-bigdata-spark:3.5.6
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "--driver-memory", "512m", "/tests/test_spark_foundation.py"]
+    environment:
+      PYTHONPATH: /workspace/Ubuntu
+      MYSQL_JDBC_URL: jdbc:mysql://mysql:3306/ecommerce_stock_test?useSSL=false&allowPublicKeyRetrieval=true
+      MYSQL_USER: stock_test
+      MYSQL_PASSWORD: stock-test-only
+      HDFS_DEFAULT_FS: file:///
+      HDFS_REPLICATION: "1"
+    volumes:
+      - ../../Ubuntu:/workspace/Ubuntu:ro
+      - ./test_spark_foundation.py:/tests/test_spark_foundation.py:ro
+      - ./sample-events.csv:/tests/sample-events.csv:ro
+    mem_limit: 1536m
+  streaming-test:
+    <<: *spark-fixture
+    entrypoint: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "--driver-memory", "512m", "/tests/test_streaming_statistics.py"]
+    volumes:
+      - ../../Ubuntu:/workspace/Ubuntu:ro
+      - ./test_streaming_statistics.py:/tests/test_streaming_statistics.py:ro

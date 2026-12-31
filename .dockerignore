@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+**/node_modules
+**/target
+**/dist
+**/__pycache__
+**/.idea
+.vscode
+.docker-tmp
+data
+*.sql
+

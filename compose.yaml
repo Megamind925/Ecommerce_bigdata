@@ -1,0 +1,30 @@
+name: ecommerce-bigdata-docker
+
+# Mỗi file quản lý một nhóm service; đường dẫn được tính từ thư mục gốc.
+include:
+  - path: ./docker/compose/mysql.yaml
+    project_directory: .
+  - path: ./docker/compose/kafka.yaml
+    project_directory: .
+  - path: ./docker/compose/backend.yaml
+    project_directory: .
+  - path: ./docker/compose/frontend.yaml
+    project_directory: .
+  - path: ./docker/compose/hdfs.yaml
+    project_directory: .
+  - path: ./docker/compose/spark.yaml
+    project_directory: .
+
+# Mạng tự đặt tên; các container gọi nhau bằng tên service.
+networks:
+  ecommerce:
+    name: ecommerce-bigdata-network
+    driver: bridge
+
+# Giữ tên project và volume để tiếp tục sử dụng dữ liệu đã có.
+volumes:
+  mysql-data:
+  kafka-data:
+  namenode-data:
+  datanode-data:
+  product-uploads:

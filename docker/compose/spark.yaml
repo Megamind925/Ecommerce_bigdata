@@ -1,0 +1,64 @@
+x-spark: &spark
+  image: ecommerce-bigdata-spark:3.5.6
+  build:
+    context: .
+    dockerfile: docker/spark/Dockerfile
+  init: true
+  environment: &spark-environment
+    TZ: Asia/Ho_Chi_Minh
+    PYTHONUNBUFFERED: "1"
+    HADOOP_USER_NAME: spark
+    HDFS_DEFAULT_FS: hdfs://namenode:9000
+    HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    KAFKA_TOPIC: ecommerce-events
+    MYSQL_JDBC_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-ecommerce_bigdata}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+    MYSQL_USER: ${MYSQL_USER:-ecommerce}
+    MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Copy .env.example to .env first}
+    SPARK_MASTER: ${SPARK_MASTER:-local[2]}
+    SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-768m}
+    ANALYTICS_TRIGGER_SECONDS: ${ANALYTICS_TRIGGER_SECONDS:-5}
+    ANALYTICS_MAX_FILES_PER_TRIGGER: ${ANALYTICS_MAX_FILES_PER_TRIGGER:-100}
+    # Hệ thống khuyến nghị: dùng chung cho spark-recommend và spark-job recommend*.
+    RECOMMEND_INTERVAL_MINUTES: ${RECOMMEND_INTERVAL_MINUTES:-30}
+    ALS_SHOP_MIN_INTERACTIONS: ${ALS_SHOP_MIN_INTERACTIONS:-10}
+    ALS_SHOP_EXACT_MAX_ITEMS: ${ALS_SHOP_EXACT_MAX_ITEMS:-5000}
+    ALS_HALF_LIFE_DAYS: ${ALS_HALF_LIFE_DAYS:-30}
+    ALS_DATASET_MAX_USERS: ${ALS_DATASET_MAX_USERS:-100000}
+    ALS_MAX_WEIGHT: ${ALS_MAX_WEIGHT:-20}
+    ALS_SCALE_STEPS: ${ALS_SCALE_STEPS:-10000 50000 100000}
+  depends_on:
+    hdfs-init:
+      condition: service_completed_successfully
+    backend:
+      condition: service_healthy
+  mem_limit: 1536m
+  networks:
+    - ecommerce
+
+services:
+  spark-stream:
+    <<: *spark
+    profiles: [bigdata]
+    restart: unless-stopped
+    command: [stream]
+
+  spark-analytics:
+    <<: *spark
+    profiles: [bigdata]
+    restart: unless-stopped
+    command: [analytics-stream]
+
+  # Huấn luyện ALS định kỳ trên sự kiện của shop (mặc định mỗi 30 phút).
+  spark-recommend:
+    <<: *spark
+    profiles: [bigdata]
+    restart: unless-stopped
+    command: [recommend-loop]
+
+  # Explicitly invoke with: docker compose --profile bigdata run --rm spark-job dataset
+
+  spark-job:
+    <<: *spark
+    profiles: [tools]
+    command: [realtime]

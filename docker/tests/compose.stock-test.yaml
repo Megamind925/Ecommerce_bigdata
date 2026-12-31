@@ -1,0 +1,22 @@
+name: ecommerce-stock-tests
+
+services:
+  mysql:
+    image: mysql:8.0.44
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ecommerce_stock_test
+      MYSQL_USER: stock_test
+      MYSQL_PASSWORD: stock-test-only
+    ports:
+      - target: 3306
+        host_ip: 127.0.0.1
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u\"$$MYSQL_USER\" -D\"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    mem_limit: 512m
