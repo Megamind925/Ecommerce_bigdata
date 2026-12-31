@@ -4,7 +4,7 @@ Website bán đồ điện tử (ElectroStore) thu thập hành vi người dùn
 HDFS, xử lý bằng PySpark và gợi ý sản phẩm bằng mô hình ALS của Spark MLlib. Toàn bộ hệ
 thống chạy trên một máy bằng Docker Compose.
 
-**Demo:** _[link video hoặc website]_
+**Demo:** https://app.databasebuilding.id.vn
 
 <!-- Chụp trang chủ khi đã đăng nhập (mục "Gợi ý cho bạn"), lưu vào docs/demo.png rồi bỏ comment dòng dưới:
 ![Giao diện gợi ý](docs/demo.png)
