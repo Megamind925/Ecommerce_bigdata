@@ -4,12 +4,6 @@ Website bán đồ điện tử (ElectroStore) thu thập hành vi người dùn
 HDFS, xử lý bằng PySpark và gợi ý sản phẩm bằng mô hình ALS của Spark MLlib. Toàn bộ hệ
 thống chạy trên một máy bằng Docker Compose.
 
-**Demo:** https://app.databasebuilding.id.vn
-
-<!-- Chụp trang chủ khi đã đăng nhập (mục "Gợi ý cho bạn"), lưu vào docs/demo.png rồi bỏ comment dòng dưới:
-![Giao diện gợi ý](docs/demo.png)
--->
-
 ## Kiến trúc
 
 Hệ thống theo hướng kiến trúc Lambda: nhánh nhanh cập nhật thống kê sau vài giây, nhánh lô
@@ -35,6 +29,24 @@ flowchart LR
 4. Job ALS (implicit feedback) huấn luyện trên lịch sử hành vi, ghi gợi ý cho từng người và
    danh sách sản phẩm tương tự vào MySQL.
 5. Website lấy gợi ý qua REST API: mục "Gợi ý cho bạn" ở trang chủ và "Sản phẩm tương tự" ở trang chi tiết.
+
+## Hệ thống chạy thật
+
+**1. Sự kiện hành vi trong topic Kafka `ecommerce-events`**
+
+![Message trong topic Kafka](docs/images/01-kafka-messages.png)
+
+**2. Job Spark ALS huấn luyện thành công**
+
+![Job Spark chạy thành công](docs/images/02-spark-job.png)
+
+**3. Sự kiện lưu dạng Parquet trên HDFS**
+
+![File dữ liệu trên HDFS](docs/images/03-hdfs-files.png)
+
+**4. Sản phẩm được gợi ý cho người dùng trên website**
+
+![Sản phẩm được gợi ý](docs/images/04-recommendations.png)
 
 ## Công nghệ
 
